@@ -171,3 +171,299 @@
         </div>
 
         <div class="card">
+          <small style="color:var(--muted)">Quick navigation</small>
+          <div class="answers-list" id="navList"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="ghost" id="restartBtn">Restart</button>
+            <button class="ghost" id="shuffleBtn">Shuffle</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div class="small-help">Tip: Click an option to answer — feedback appears instantly. Use "Show Answer" to reveal correct choice.</div>
+      <div>
+        <span class="score-badge">Final Score: <strong id="finalScore">0</strong>/50</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // 50 multiple-choice questions (question, choices[], correct index)
+    const QUESTIONS = [
+      // 1-20 Identification / facts adapted to MC format
+      { q: "What is the process by which populations of organisms change over time?", c:["Homeostasis","Evolution","Ecology","Speciation"], a:1 },
+      { q: "Who is known as the 'Father of Evolution'?", c:["Gregor Mendel","Jean-Baptiste Lamarck","Charles Darwin","Alfred Wallace"], a:2 },
+      { q: "What term describes organisms related through common ancestry and change over time?", c:["Convergent evolution","Divergence","Descent with modification","Stasis"], a:2 },
+      { q: "Which mechanism is often summarized as 'survival of the fittest'?", c:["Genetic drift","Natural selection","Mutation","Migration"], a:1 },
+      { q: "What is a change in an organism's hereditary material called?", c:["Phenotype","Mutation","Adaptation","Selection"], a:1 },
+      { q: "Which process describes random changes in the gene pool of a small population?", c:["Natural selection","Genetic drift","Speciation","Migration"], a:1 },
+      { q: "What introduces new alleles into a population when individuals move between populations?", c:["Mutation","Isolation","Migration (gene flow)","Bottleneck"], a:2 },
+      { q: "What is the term for the origin of new species from existing ones?", c:["Evolution","Speciation","Adaptation","Radiation"], a:1 },
+      { q: "Which type of speciation is caused by geographic separation?", c:["Sympatric","Artificial","Allopatric","Parapatric"], a:2 },
+      { q: "Which speciation occurs without physical barriers, often through reproductive isolation?", c:["Allopatric","Sympatric","Peripatric","Hybrid speciation"], a:1 },
+      { q: "What do we call a scientist who studies fossils?", c:["Biologist","Paleontologist","Archaeologist","Geologist"], a:1 },
+      { q: "The study comparing body structures of organisms is called:", c:["Physiology","Comparative anatomy","Embryology","Taxonomy"], a:1 },
+      { q: "What are remnants of structures that had functions in ancestors called?", c:["Analogous structures","Vestigial structures","Homologous traits","Derived traits"], a:1 },
+      { q: "The study of the geographic distribution of species is known as:", c:["Ethology","Biogeography","Paleobotany","Phytogeography"], a:1 },
+      { q: "Study of embryos to identify evolutionary relationships is called:", c:["Embryology","Ontogeny","Morphology","Histology"], a:0 },
+      { q: "Which evidence compares DNA and protein sequences to show relatedness?", c:["Anatomical evidence","Fossil evidence","Biochemical evidence","Embryological evidence"], a:2 },
+      { q: "What process causes organisms with advantageous traits to reproduce more?", c:["Natural selection","Genetic drift","Migration","Mutation"], a:0 },
+      { q: "Which fossil is famous for showing traits of both reptiles and birds?", c:["Trilobite","Archaeopteryx","Tiktaalik","Australopithecus"], a:1 },
+      { q: "A localized group of organisms of the same species is called a:", c:["Community","Population","Ecosystem","Biomass"], a:1 },
+      { q: "A biological group whose members can interbreed and produce fertile offspring defines a:", c:["Population","Class","Genus","Species"], a:3 },
+
+      // 21-40 Ecosystems MCs and concepts
+      { q: "What is the area where organisms interact with one another and with their environment called?", c:["Habitat","Ecosystem","Biome","Niche"], a:1 },
+      { q: "Which of the following is a biotic factor?", c:["Temperature","Soil pH","Plants","Sunlight"], a:2 },
+      { q: "Organisms that manufacture their own food are called:", c:["Heterotrophs","Consumers","Autotrophs","Detritivores"], a:2 },
+      { q: "Which term refers to organisms that depend on others for food?", c:["Producers","Autotrophs","Consumers","Photosynthesizers"], a:2 },
+      { q: "Which group breaks down dead organisms and recycles nutrients?", c:["Producers","Consumers","Decomposers","Prokaryotes"], a:2 },
+      { q: "A simple linear sequence showing who eats whom is called a:", c:["Food web","Food chain","Energy pyramid","Trophic cascade"], a:1 },
+      { q: "A network of many interlinked food chains is called a:", c:["Food chain","Food web","Feedlot","Biome"], a:1 },
+      { q: "The movement of carbon and nitrogen through living and nonliving parts of ecosystems is called:", c:["Energy flow","Biogeochemical cycles","Biomagnification","Succession"], a:1 },
+      { q: "The maximum reproductive capacity of a population under ideal conditions is termed:", c:["Carrying capacity","Biotic potential","Growth rate","Tolerance"], a:1 },
+      { q: "Factors like disease, predators, or limited food that restrict population growth are called:", c:["Biotic potential","Environmental resistance","Adaptations","Law of tolerance"], a:1 },
+      { q: "Which law states organisms can survive only within a certain range of abiotic factors?", c:["Law of Minimums","Law of Tolerance","Law of Competitive Exclusion","Law of Energy"], a:1 },
+      { q: "Which law says the scarcest resource limits population growth?", c:["Law of Tolerance","Law of Minimums","Law of Carrying Capacity","Law of Limiting Factors"], a:1 },
+      { q: "Which biome is cold, mostly treeless, with permafrost?", c:["Tundra","Taiga","Savanna","Deciduous forest"], a:0 },
+      { q: "Which forest biome is dominated by cone-bearing evergreen trees?", c:["Deciduous forest","Tropical rainforest","Coniferous forest","Mangrove"], a:2 },
+      { q: "Which forest biome sheds leaves seasonally to conserve water?", c:["Coniferous forest","Deciduous forest","Rainforest","Taiga"], a:1 },
+      { q: "Which biome near the equator has high species diversity and rainfall?", c:["Tropical rainforest","Desert","Tundra","Temperate grassland"], a:0 },
+      { q: "Which grassy biome has fertile soil but is too dry for tall trees?", c:["Desert","Savanna/Grassland","Tundra","Rainforest"], a:1 },
+      { q: "Which biome receives the least annual rainfall?", c:["Grassland","Desert","Tundra","Rainforest"], a:1 },
+      { q: "Which ecosystem includes ponds, lakes, and rivers?", c:["Estuary","Freshwater","Marine","Intertidal"], a:1 },
+      { q: "Which ocean zone lies between the high-tide and low-tide marks?", c:["Neritic zone","Intertidal zone","Open-ocean zone","Abyssal zone"], a:1 },
+
+      // 41-50 True/False turned into MC/TF style for the website
+      { q: "True or False: Evolution is a sudden change that occurs in one generation.", c:["True","False"], a:1 },
+      { q: "True or False: Natural selection explains how species adapt to their environment.", c:["True","False"], a:0 },
+      { q: "True or False: Mutations always result in harmful effects.", c:["True","False"], a:1 },
+      { q: "True or False: Fossils provide direct evidence of past life forms.", c:["True","False"], a:0 },
+      { q: "True or False: Homologous structures have the same origin but may serve different functions.", c:["True","False"], a:0 },
+      { q: "True or False: Tropical rainforests have fewer species than tundras.", c:["True","False"], a:1 },
+      { q: "True or False: Environmental resistance prevents unlimited population growth.", c:["True","False"], a:0 },
+      { q: "True or False: Decomposers are biotic components of an ecosystem.", c:["True","False"], a:0 },
+      { q: "True or False: The Law of Minimums states that the scarcest resource limits growth.", c:["True","False"], a:0 },
+      { q: "True or False: Grasslands are ideal habitats for grazing animals.", c:["True","False"], a:0 }
+    ];
+
+    // UI references
+    const qTotal = QUESTIONS.length;
+    let order = [...Array(qTotal).keys()]; // question index order
+    let current = 0;
+    let score = 0;
+    let answered = 0;
+    let correctCount = 0;
+    const totalEl = document.getElementById('qTotal');
+    const qIndexEl = document.getElementById('qIndex');
+    const questionText = document.getElementById('questionText');
+    const choicesWrap = document.getElementById('choicesWrap');
+    const progressEl = document.getElementById('progress');
+    const scoreEl = document.getElementById('score');
+    const liveScore = document.getElementById('liveScore');
+    const finalScore = document.getElementById('finalScore');
+    const answeredCountEl = document.getElementById('answeredCount');
+    const correctCountEl = document.getElementById('correctCount');
+    const accuracyEl = document.getElementById('accuracy');
+    const showAnswerBtn = document.getElementById('showAnswerBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const skipBtn = document.getElementById('skipBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const navList = document.getElementById('navList');
+    const explainEl = document.getElementById('explain');
+
+    // Initialize
+    document.getElementById('qTotal').textContent = qTotal;
+    document.getElementById('total').textContent = qTotal;
+
+    function init() {
+      order = [...Array(qTotal).keys()];
+      current = 0;
+      score = 0;
+      answered = 0;
+      correctCount = 0;
+      updateStats();
+      buildNav();
+      renderQuestion();
+    }
+
+    function shuffleOrder(){
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+    }
+
+    function buildNav(){
+      navList.innerHTML = '';
+      order.forEach((qIdx, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'mini';
+        btn.textContent = `Q${i+1}`;
+        btn.title = QUESTIONS[qIdx].q;
+        btn.onclick = () => { current = i; renderQuestion(); };
+        navList.appendChild(btn);
+      });
+    }
+
+    function renderQuestion(){
+      const qIdx = order[current];
+      const Q = QUESTIONS[qIdx];
+      qIndexEl.textContent = current + 1;
+      questionText.textContent = Q.q;
+      progressEl.style.width = ((current) / qTotal * 100) + '%';
+      choicesWrap.innerHTML = '';
+      explainEl.style.display = 'none';
+      nextBtn.style.display = 'none';
+      showAnswerBtn.style.display = 'inline-block';
+      skipBtn.style.display = 'inline-block';
+
+      Q.c.forEach((choiceText, i) => {
+        const d = document.createElement('div');
+        d.className = 'choice';
+        d.setAttribute('role','button');
+        d.innerHTML = `<div class="letter">${String.fromCharCode(65+i)}</div><div style="flex:1">${choiceText}</div>`;
+        d.onclick = () => handleAnswer(d, i);
+        choicesWrap.appendChild(d);
+      });
+
+      highlightNav(current);
+    }
+
+    function highlightNav(index){
+      Array.from(navList.children).forEach((el, i) => {
+        el.style.background = i === index ? 'linear-gradient(90deg, rgba(6,182,212,0.06), rgba(124,58,237,0.04))' : '';
+      });
+    }
+
+    function handleAnswer(choiceEl, selectedIndex){
+      const qIdx = order[current];
+      const Q = QUESTIONS[qIdx];
+      const correct = Q.a;
+      // disable all choices
+      Array.from(choicesWrap.children).forEach(ch => ch.classList.add('disabled'));
+      // mark chosen
+      if (selectedIndex === correct) {
+        choiceEl.classList.add('correct');
+        score += 1;
+        correctCount += 1;
+        explainEl.textContent = 'Correct ✓';
+        explainEl.style.color = 'var(--correct)';
+      } else {
+        choiceEl.classList.add('wrong');
+        // reveal correct answer
+        const correctEl = choicesWrap.children[correct];
+        if (correctEl) correctEl.classList.add('correct');
+        explainEl.textContent = `Incorrect ✕ — Correct: ${String.fromCharCode(65+correct)}. ${QUESTIONS[qIdx].c[correct]}`;
+        explainEl.style.color = 'var(--wrong)';
+      }
+      answered += 1;
+      updateStats();
+      nextBtn.style.display = 'inline-block';
+      showAnswerBtn.style.display = 'none';
+      skipBtn.style.display = 'none';
+    }
+
+    function updateStats(){
+      scoreEl.textContent = score;
+      liveScore.textContent = score;
+      finalScore.textContent = score;
+      answeredCountEl.textContent = answered;
+      correctCountEl.textContent = correctCount;
+      const acc = answered === 0 ? 0 : Math.round((correctCount / answered) * 100);
+      accuracyEl.textContent = acc + '%';
+      document.getElementById('liveScore').textContent = score;
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (current < qTotal - 1) {
+        current++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    });
+
+    skipBtn.addEventListener('click', () => {
+      // treat skip as answered but not correct
+      answered += 1;
+      updateStats();
+      if (current < qTotal - 1) {
+        current++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    });
+
+    showAnswerBtn.addEventListener('click', () => {
+      // reveal correct choice
+      const qIdx = order[current];
+      const Q = QUESTIONS[qIdx];
+      Array.from(choicesWrap.children).forEach(ch => ch.classList.add('disabled'));
+      const correctEl = choicesWrap.children[Q.a];
+      if (correctEl) correctEl.classList.add('correct');
+      explainEl.style.display = 'block';
+      explainEl.style.color = 'var(--muted)';
+      explainEl.textContent = `Answer: ${String.fromCharCode(65+Q.a)}. ${Q.c[Q.a]}`;
+      nextBtn.style.display = 'inline-block';
+      showAnswerBtn.style.display = 'none';
+      skipBtn.style.display = 'none';
+    });
+
+    restartBtn.addEventListener('click', () => {
+      if (confirm('Restart the quiz? Your current progress will be lost.')) {
+        init();
+      }
+    });
+
+    shuffleBtn.addEventListener('click', () => {
+      shuffleOrder();
+      buildNav();
+      current = 0;
+      renderQuestion();
+    });
+
+    // navigation mini buttons update to show correct/wrong after answering
+    function reflectNav(){
+      Array.from(navList.children).forEach((btn, i) => {
+        const qIdx = order[i];
+        // reset
+        btn.style.opacity = 1;
+      });
+    }
+
+    function finishQuiz(){
+      // final screen
+      progressEl.style.width = '100%';
+      const pct = Math.round((score / qTotal) * 100);
+      explainEl.style.display = 'block';
+      explainEl.style.color = 'var(--muted)';
+      explainEl.textContent = `Quiz complete — Score: ${score} / ${qTotal} (${pct}%). Use Restart to try again or Shuffle to randomize.`;
+      nextBtn.style.display = 'none';
+      showAnswerBtn.style.display = 'none';
+      skipBtn.style.display = 'none';
+    }
+
+    // keyboard support: 1-4 to choose, N to next, S to show answer
+    document.addEventListener('keydown', (e) => {
+      if (['1','2','3','4'].includes(e.key)) {
+        const idx = parseInt(e.key) - 1;
+        const ch = choicesWrap.children[idx];
+        if (ch && !ch.classList.contains('disabled')) ch.click();
+      } else if (e.key.toLowerCase() === 'n') {
+        nextBtn.click();
+      } else if (e.key.toLowerCase() === 's') {
+        showAnswerBtn.click();
+      }
+    });
+
+    // initial load
+    init();
+
+  </script>
+</body>
+</html>
